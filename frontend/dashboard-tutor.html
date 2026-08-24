@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniSkill | Tutor Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">✦ UniSkill</a>
+        <div class="nav-links" id="navLinks"></div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-layout">
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section-title">Dashboard</div>
+                <a href="#" class="sidebar-link active" onclick="return switchTab('bookings',this)">
+                    <span class="icon">📥</span> Requests
+                </a>
+                <a href="#" class="sidebar-link" onclick="return switchTab('listings',this)">
+                    <span class="icon">📋</span> My Listings
+                </a>
+                <a href="#" class="sidebar-link" onclick="return switchTab('lessons',this)">
+                    <span class="icon">📖</span> My Lessons
+                </a>
+                <a href="#" class="sidebar-link" onclick="return switchTab('profile',this)">
+                    <span class="icon">⚙️</span> Profile
+                </a>
+                <a href="#" class="sidebar-link" onclick="return switchTab('reviews',this)">
+                    <span class="icon">⭐</span> My Reviews
+                </a>
+
+                <!-- Tutor quick info -->
+                <div style="margin-top:1.5rem;padding:1rem;background:linear-gradient(135deg,#f5f3ff,#eef2ff);border:1px solid #ddd6fe;border-radius:12px;">
+                    <div style="font-size:0.78rem;font-weight:700;color:var(--accent);margin-bottom:0.4rem;">MY ACCOUNT</div>
+                    <div id="sidebarUser" style="font-weight:700;font-size:0.95rem;color:var(--text);">—</div>
+                    <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.1rem;">Tutor</div>
+                </div>
+            </aside>
+
+            <!-- Main -->
+            <main>
+
+                <!-- ── BOOKINGS TAB ── -->
+                <div id="tab-bookings">
+                    <!-- Stats Row -->
+                    <div class="stats-grid" style="margin-bottom:1.5rem;">
+                        <div class="stat-card">
+                            <div class="stat-icon icon-indigo">📥</div>
+                            <div class="stat-value" id="bTotal">—</div>
+                            <div class="stat-label">Total Requests</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon icon-amber">⏳</div>
+                            <div class="stat-value" id="bPending">—</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon icon-teal">✅</div>
+                            <div class="stat-value" id="bAccepted">—</div>
+                            <div class="stat-label">Accepted</div>
+                        </div>
+                    </div>
+
+                    <div class="page-header">
+                        <div>
+                            <h2>Student Requests</h2>
+                            <p>Accept requests to reveal student contact details</p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        🔒 <span>Student contact info is revealed <strong>only after you accept</strong> their request.</span>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Listing</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tutorBookingsTable">
+                                <tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--text-muted);">Loading…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ── LISTINGS TAB ── -->
+                <div id="tab-listings" style="display:none;">
+                    <div class="page-header">
+                        <div>
+                            <h2>My Listings</h2>
+                            <p>Manage what you offer to students</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="showListingForm()">+ New Listing</button>
+                    </div>
+                    <div id="tutorListingsGrid" class="listing-grid"></div>
+                </div>
+
+                <!-- ── PROFILE TAB ── -->
+                <div id="tab-lessons" style="display:none;">
+                    <div class="page-header">
+                        <div>
+                            <h2>My Lessons</h2>
+                            <p>Upload lessons that everyone can see on the public homepage</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="showLessonForm()">+ New Lesson</button>
+                    </div>
+                    <div id="tutorLessonsGrid" class="listing-grid"></div>
+                </div>
+
+                <div id="tab-profile" style="display:none;">
+                    <div class="page-header">
+                        <div>
+                            <h2>Profile Settings</h2>
+                            <p>This info appears on your public tutor profile</p>
+                        </div>
+                    </div>
+
+                    <div class="card" style="padding:2rem;">
+                        <form id="profileForm">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                                <div class="form-group">
+                                    <label>📚 Subjects (comma separated)</label>
+                                    <input type="text" id="subjects" placeholder="e.g. Mathematics, Physics">
+                                </div>
+                                <div class="form-group">
+                                    <label>💰 Hourly Rate ($)</label>
+                                    <input type="number" id="hourlyRate" placeholder="e.g. 25">
+                                </div>
+                                <div class="form-group" style="grid-column:1/-1;">
+                                    <label>📅 Availability</label>
+                                    <input type="text" id="availability" placeholder="e.g. Weekdays 5 PM – 9 PM">
+                                </div>
+                                <div class="form-group" style="grid-column:1/-1;">
+                                    <label>✏️ Bio / About You</label>
+                                    <textarea id="bio" rows="4" placeholder="Tell students about your teaching style and experience…"></textarea>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- ── REVIEWS TAB ── -->
+                <div id="tab-reviews" style="display:none;">
+                    <div class="page-header">
+                        <div>
+                            <h2>Student Reviews</h2>
+                            <p>What students are saying about your teaching</p>
+                        </div>
+                    </div>
+                    <div id="reviewsList" style="display: grid; gap: 1rem;">
+                        <div class="empty-state">Loading reviews…</div>
+                    </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Listing Modal -->
+    <div id="listingModal">
+        <div class="modal-header">
+            <h3 id="modalTitle">New Listing</h3>
+            <button class="modal-close" onclick="hideListingForm()">✕</button>
+        </div>
+        <form id="listingForm">
+            <input type="hidden" id="lId">
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="lTitle" required placeholder="e.g. Advanced Mathematics Tutoring">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                <div class="form-group">
+                    <label>Category (Select or type new)</label>
+                    <input type="text" id="lCategory" list="categoryDataList" required placeholder="e.g. Mathematics">
+                    <datalist id="categoryDataList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>Price ($/hr)</label>
+                    <input type="number" id="lPrice" required placeholder="25" min="1">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="lDesc" rows="3" required placeholder="Describe what you teach and your approach…"></textarea>
+            </div>
+            <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary" style="flex:1;" id="modalSubmitBtn">Create Listing</button>
+                <button type="button" class="btn btn-outline" onclick="hideListingForm()">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Lesson Modal -->
+    <div id="lessonModal">
+        <div class="modal-header">
+            <h3 id="lessonModalTitle">New Lesson</h3>
+            <button class="modal-close" onclick="hideLessonForm()">✕</button>
+        </div>
+        <form id="lessonForm">
+            <input type="hidden" id="lessonId">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="lessonTitle" required placeholder="e.g. Solving Quadratic Equations">
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" id="lessonSubject" required placeholder="e.g. Mathematics">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Lesson Summary</label>
+                <textarea id="lessonSummary" rows="3" required placeholder="A short summary students will see first."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Full Lesson Content</label>
+                <textarea id="lessonContent" rows="6" required placeholder="Write the lesson notes, examples, and explanation here."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Resource URL (optional)</label>
+                <input type="url" id="lessonResourceUrl" placeholder="https://...">
+            </div>
+            <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary" style="flex:1;" id="lessonSubmitBtn">Publish Lesson</button>
+                <button type="button" class="btn btn-outline" onclick="hideLessonForm()">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        function switchTab(tab, el) {
+            ['bookings','listings','lessons','profile','reviews'].forEach(t => {
+                document.getElementById('tab-'+t).style.display = t === tab ? 'block' : 'none';
+            });
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            if (el) el.classList.add('active');
+            if (tab === 'bookings') loadTutorBookings();
+            if (tab === 'listings') loadTutorListings();
+            if (tab === 'lessons') loadTutorLessons();
+            if (tab === 'profile') loadProfile();
+            if (tab === 'reviews') loadTutorReviews();
+            return false;
+        }
+
+        async function loadTutorReviews() {
+            const user = auth.getUser();
+            const list = document.getElementById('reviewsList');
+            try {
+                const reviews = await apiRequest(`/reviews?tutorId=${user.id}`);
+                if (!reviews.length) {
+                    list.innerHTML = '<div class="empty-state">No reviews yet. Complete sessions to get feedback!</div>';
+                    return;
+                }
+                list.innerHTML = reviews.map(r => `
+                    <div class="card" style="padding:1.5rem; border-radius:var(--radius);">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.75rem; align-items:center;">
+                            <div style="display:flex; align-items:center; gap:0.75rem;">
+                                <div class="avatar" style="width:32px; height:32px; font-size:0.8rem;">${r.student.name.charAt(0)}</div>
+                                <strong>${r.student.name}</strong>
+                            </div>
+                            <span style="color:var(--amber); font-weight:700;"> ${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+                        </div>
+                        <div style="font-size:0.8rem; font-weight:700; color:var(--primary); margin-bottom:0.5rem; text-transform:uppercase;">
+                            Service: ${r.listing ? r.listing.title : 'General'}
+                        </div>
+                        <p style="font-size:0.95rem; color:var(--text-secondary); line-height:1.5;">${r.comment}</p>
+                        <div style="font-size:0.75rem; color:var(--text-light); margin-top:0.75rem;">${new Date(r.createdAt).toLocaleDateString()}</div>
+                    </div>
+                `).join('');
+            } catch (err) { list.innerHTML = 'Error loading reviews'; }
+        }
+
+        /* ── Bookings ── */
+        async function loadTutorBookings() {
+            // Use the session-bookings endpoint
+            const bookings = await apiRequest('/session-bookings/tutor/me');
+            const table = document.getElementById('tutorBookingsTable');
+
+            document.getElementById('bTotal').textContent    = bookings.length;
+            document.getElementById('bPending').textContent  = bookings.filter(b=>b.status==='pending_payment' || b.status==='pending_approval').length;
+            document.getElementById('bAccepted').textContent = bookings.filter(b=>b.status==='confirmed' || b.status==='completed').length;
+
+            if (!bookings.length) {
+                table.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">📭</div><h3>No requests yet</h3><p>When students book your sessions, requests appear here.</p></div></td></tr>`;
+                return;
+            }
+
+            // For each booking, show student, session title, status, and actions to review slips
+            table.innerHTML = bookings.map(b => {
+                const isConfirmed = b.status === 'confirmed' || b.status === 'completed';
+                const badgeClass = b.status === 'confirmed' ? 'badge-active' : b.status === 'rejected' ? 'badge-rejected' : 'badge-pending';
+                const contactBlock = isConfirmed
+                    ? `<div class="contact-reveal"><span>📧 ${b.student.email}</span><span>📞 ${b.student.mobileNumber || '—'}</span></div>`
+                    : `<div class="contact-hidden">🔒 Accept to reveal</div>`;
+
+                return `<tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:0.6rem;">
+                            <div class="avatar" style="width:34px;height:34px;font-size:0.85rem;">${b.student.name.charAt(0)}</div>
+                            <div>
+                                <strong style="color:var(--text);">${b.student.name}</strong>
+                                ${contactBlock}
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="subject-tag" style="font-size:0.75rem;">${b.session ? b.session.title : 'Session'}</span></td>
+                    <td><span class="badge ${badgeClass}">${b.status}</span></td>
+                    <td>
+                        ${b.status === 'pending_approval' ? `
+                            <div style="display:flex;gap:0.4rem;">
+                                <button onclick="openReviewModal(${b.id})" class="btn btn-primary btn-sm">Review Slip</button>
+                            </div>` : b.status === 'pending_payment' ? `
+                            <span style="color:var(--text-muted);font-size:0.9rem;">Awaiting student payment</span>` : b.status === 'confirmed' ? `
+                            <button onclick="openMeeting(${b.id})" class="btn btn-outline btn-sm">View Meeting</button>
+                            <button onclick="openChat(${b.id})" class="btn btn-primary btn-sm">Open Chat</button>
+                            ` : `<span style="color:var(--text-light);font-size:0.85rem;">—</span>`}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function openReviewModal(bookingId) {
+            // Fetch slips for this booking and show a simple review prompt (for simplicity)
+            const slips = await apiRequest(`/session-bookings/${bookingId}/slips`);
+            if (!slips || !slips.length) { alert('No slip found for this booking'); return; }
+            const slip = slips[0]; // latest
+            if (!confirm(`Review slip uploaded at ${new Date(slip.uploadedAt).toLocaleString()}\nApprove?`)) {
+                // Reject
+                await apiRequest(`/session-bookings/${bookingId}/review-slip?slipId=${slip.id}&action=REJECT`, 'POST');
+                alert('Slip rejected');
+            } else {
+                await apiRequest(`/session-bookings/${bookingId}/review-slip?slipId=${slip.id}&action=APPROVE`, 'POST');
+                alert('Slip approved — booking confirmed, chat and meeting created');
+            }
+            loadTutorBookings();
+        }
+
+        async function openMeeting(bookingId) {
+            try {
+                const meeting = await apiRequest(`/session-bookings/${bookingId}/meeting`);
+                if (meeting && meeting.meetingLink) {
+                    window.open(meeting.meetingLink, '_blank');
+                } else alert('Meeting not yet created');
+            } catch (err) { alert('Error fetching meeting'); }
+        }
+
+        function openChat(bookingId) {
+            // navigate to chat UI (to implement)
+            window.location.href = `chat.html?booking=${bookingId}`;
+        }
+
+        /* ── Listings ── */
+        let allCategories = [];
+        let allLessons = [];
+
+        async function loadTutorListings() {
+            const listings = await apiRequest('/listings');
+            const user = auth.getUser();
+            const grid = document.getElementById('tutorListingsGrid');
+            const mine = listings.filter(l => l.tutor.id === user.id);
+
+            if (!mine.length) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">📋</div><h3>No listings yet</h3><p>Create your first listing so students can hire you.</p></div>`;
+                return;
+            }
+
+            grid.innerHTML = mine.map(l => `
+                <div class="listing-card">
+                    <div class="subject-tag">${l.category ? l.category.name : (l.subject || 'Skill')}</div>
+                    <h3 style="margin-top:0.5rem;">${l.title}</h3>
+                    <p style="color:var(--text-muted);font-size:0.88rem;flex:1;">${l.description}</p>
+                    <div class="price">$${l.price}<small>/hr</small></div>
+                    <div style="display:flex;gap:0.5rem;margin-top:0.75rem;">
+                        <button onclick='editListing(${JSON.stringify(l).replace(/'/g,"\\'")})' class="btn btn-outline btn-sm" style="flex:1;">✏️ Edit</button>
+                        <button onclick="deleteListing(${l.id})" class="btn btn-danger btn-sm" style="flex:1;">🗑 Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadCategories() {
+            allCategories = await apiRequest('/categories');
+            const dl = document.getElementById('categoryDataList');
+            dl.innerHTML = allCategories.map(c => `<option value="${c.name}">`).join('');
+        }
+
+        async function loadTutorLessons() {
+            const lessons = await apiRequest('/lessons');
+            const user = auth.getUser();
+            const grid = document.getElementById('tutorLessonsGrid');
+            const mine = lessons.filter(l => l.tutor.id === user.id);
+            allLessons = lessons;
+
+            if (!mine.length) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">📖</div><h3>No lessons yet</h3><p>Create your first public lesson so everyone can read it.</p></div>`;
+                return;
+            }
+
+            grid.innerHTML = mine.map(lesson => `
+                <div class="listing-card">
+                    <div class="subject-tag">${lesson.subject || 'Lesson'}</div>
+                    <h3 style="margin-top:0.5rem;">${lesson.title}</h3>
+                    <p style="color:var(--text-muted);font-size:0.88rem;flex:1;line-height:1.5;">${(lesson.summary || lesson.content || '').substring(0, 160)}${(lesson.summary || lesson.content || '').length > 160 ? '…' : ''}</p>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.5rem;">
+                        <div style="font-size:0.8rem;color:var(--text-muted);">${new Date(lesson.createdAt).toLocaleDateString()}</div>
+                        ${lesson.resourceUrl ? `<a href="${lesson.resourceUrl}" target="_blank" rel="noreferrer" style="font-size:0.85rem;color:var(--primary);font-weight:700;">Open</a>` : ''}
+                    </div>
+                    <div style="display:flex;gap:0.5rem;margin-top:0.75rem;">
+                        <button onclick='editLesson(${JSON.stringify(lesson).replace(/'/g,"\\'")})' class="btn btn-outline btn-sm" style="flex:1;">✏️ Edit</button>
+                        <button onclick="deleteLesson(${lesson.id})" class="btn btn-danger btn-sm" style="flex:1;">🗑 Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function deleteListing(id) {
+            if (confirm('Delete this listing?')) {
+                await apiRequest(`/listings/${id}`, 'DELETE');
+                loadTutorListings();
+            }
+        }
+
+        async function deleteLesson(id) {
+            if (confirm('Delete this lesson?')) {
+                await apiRequest(`/lessons/${id}`, 'DELETE');
+                loadTutorLessons();
+            }
+        }
+
+        /* ── Listing Modal ── */
+        function showListingForm(listing = null) {
+            loadCategories();
+            document.getElementById('modalTitle').textContent = listing ? 'Edit Listing' : 'New Listing';
+            document.getElementById('modalSubmitBtn').textContent = listing ? 'Save Changes' : 'Create Listing';
+            document.getElementById('lId').value = listing ? listing.id : '';
+            document.getElementById('lTitle').value = listing ? listing.title : '';
+            document.getElementById('lCategory').value = listing ? (listing.category ? listing.category.name : listing.subject) : '';
+            document.getElementById('lPrice').value = listing ? listing.price : '';
+            document.getElementById('lDesc').value = listing ? listing.description : '';
+            document.getElementById('listingModal').style.display = 'block';
+        }
+
+        function editListing(l) { showListingForm(l); }
+        function hideListingForm() { document.getElementById('listingModal').style.display = 'none'; }
+
+        /* ── Lesson Modal ── */
+        function showLessonForm(lesson = null) {
+            document.getElementById('lessonModalTitle').textContent = lesson ? 'Edit Lesson' : 'New Lesson';
+            document.getElementById('lessonSubmitBtn').textContent = lesson ? 'Save Changes' : 'Publish Lesson';
+            document.getElementById('lessonId').value = lesson ? lesson.id : '';
+            document.getElementById('lessonTitle').value = lesson ? lesson.title : '';
+            document.getElementById('lessonSubject').value = lesson ? lesson.subject : '';
+            document.getElementById('lessonSummary').value = lesson ? lesson.summary : '';
+            document.getElementById('lessonContent').value = lesson ? lesson.content : '';
+            document.getElementById('lessonResourceUrl').value = lesson ? lesson.resourceUrl || '' : '';
+            document.getElementById('lessonModal').style.display = 'block';
+        }
+
+        function editLesson(lesson) { showLessonForm(lesson); }
+        function hideLessonForm() { document.getElementById('lessonModal').style.display = 'none'; }
+
+        document.getElementById('lessonForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('lessonId').value;
+            const data = {
+                title: document.getElementById('lessonTitle').value,
+                subject: document.getElementById('lessonSubject').value,
+                summary: document.getElementById('lessonSummary').value,
+                content: document.getElementById('lessonContent').value,
+                resourceUrl: document.getElementById('lessonResourceUrl').value
+            };
+
+            try {
+                if (id) await apiRequest(`/lessons/${id}`, 'PUT', data);
+                else await apiRequest('/lessons', 'POST', data);
+                hideLessonForm();
+                loadTutorLessons();
+            } catch (err) { alert('Error: ' + err.message); }
+        };
+
+        document.getElementById('listingForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('lId').value;
+            const categoryName = document.getElementById('lCategory').value;
+
+            // Resolve category
+            let category = allCategories.find(c => c.name.toLowerCase() === categoryName.toLowerCase());
+            if (!category) {
+                category = await apiRequest('/categories', 'POST', { name: categoryName });
+            }
+
+            const data = {
+                title: document.getElementById('lTitle').value,
+                price: parseFloat(document.getElementById('lPrice').value),
+                description: document.getElementById('lDesc').value,
+                category: { id: category.id },
+                subject: categoryName
+            };
+            try {
+                if (id) await apiRequest(`/listings/${id}`, 'PUT', data);
+                else await apiRequest('/listings', 'POST', data);
+                hideListingForm();
+                loadTutorListings();
+            } catch (err) { alert('Error: ' + err.message); }
+        };
+
+        /* ── Profile ── */
+        async function loadProfile() {
+            const p = await apiRequest('/tutor/profile');
+            document.getElementById('bio').value = p.bio || '';
+            document.getElementById('subjects').value = p.subjects || '';
+            document.getElementById('hourlyRate').value = p.hourlyRate || '';
+            document.getElementById('availability').value = p.availability || '';
+        }
+
+        document.getElementById('profileForm').onsubmit = async (e) => {
+            e.preventDefault();
+            await apiRequest('/tutor/profile', 'PUT', {
+                bio: document.getElementById('bio').value,
+                subjects: document.getElementById('subjects').value,
+                hourlyRate: document.getElementById('hourlyRate').value,
+                availability: document.getElementById('availability').value
+            });
+            alert('Profile saved!');
+        };
+
+        window.onload = () => {
+            checkAuth();
+            const user = auth.getUser();
+            if (user) document.getElementById('sidebarUser').textContent = user.name;
+            loadTutorBookings();
+        };
+    </script>
+</body>
+</html>

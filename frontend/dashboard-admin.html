@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniSkill | Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="glass">
+        <a href="index.html" class="logo" style="text-decoration: none;">UniSkill</a>
+        <div class="nav-links"></div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-layout">
+            <aside class="sidebar">
+                <div class="sidebar-section-title">Admin Menu</div>
+                <a href="#" class="sidebar-link active" onclick="return showTab('users',this)">
+                    <span class="icon">👥</span> Users
+                </a>
+                <a href="#" class="sidebar-link" onclick="return showTab('categories',this)">
+                    <span class="icon">🏷️</span> Categories
+                </a>
+                <a href="#" class="sidebar-link" onclick="return showTab('bookings',this)">
+                    <span class="icon">📋</span> All Bookings
+                </a>
+            </aside>
+
+            <main>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem;">
+                    <div class="glass" style="padding: 1.5rem; text-align: center;">
+                        <p style="color: var(--text-muted)">Total Users</p>
+                        <h2 id="stat-users">0</h2>
+                    </div>
+                    <div class="glass" style="padding: 1.5rem; text-align: center;">
+                        <p style="color: var(--text-muted)">Active Listings</p>
+                        <h2 id="stat-listings">0</h2>
+                    </div>
+                    <div class="glass" style="padding: 1.5rem; text-align: center;">
+                        <p style="color: var(--text-muted)">Bookings</p>
+                        <h2 id="stat-bookings">0</h2>
+                    </div>
+                </div>
+
+                <!-- ── USERS TAB ── -->
+                <div id="tab-users" class="glass" style="padding: 2rem;">
+                    <h2 style="margin-bottom: 1.5rem;">User Management</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTable"></tbody>
+                    </table>
+                </div>
+
+                <!-- ── CATEGORIES TAB ── -->
+                <div id="tab-categories" class="glass" style="padding: 2rem; display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                        <h2>Categories</h2>
+                        <button class="btn btn-primary btn-sm" onclick="addCategory()">+ Add Category</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoryTable"></tbody>
+                    </table>
+                </div>
+
+                <!-- ── BOOKINGS TAB ── -->
+                <div id="tab-bookings" class="glass" style="padding: 2rem; display:none;">
+                    <h2 style="margin-bottom: 1.5rem;">Platform Bookings</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Student</th>
+                                <th>Listing</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allBookingsTable"></tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        function showTab(tab, el) {
+            ['users','categories','bookings'].forEach(t => {
+                document.getElementById('tab-'+t).style.display = (t === tab ? 'block' : 'none');
+            });
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            if (el) el.classList.add('active');
+
+            if (tab === 'users') loadUsers();
+            if (tab === 'categories') loadCategories();
+            if (tab === 'bookings') loadAllBookings();
+            return false;
+        }
+
+        async function loadStats() {
+            const stats = await apiRequest('/admin/stats');
+            document.getElementById('stat-users').innerText = stats.totalUsers;
+            document.getElementById('stat-listings').innerText = stats.totalListings;
+            document.getElementById('stat-bookings').innerText = stats.totalBookings;
+        }
+
+        async function loadUsers() {
+            const users = await apiRequest('/admin/users');
+            const table = document.getElementById('userTable');
+            table.innerHTML = users.map(u => `
+                <tr>
+                    <td>#${u.id}</td>
+                    <td>${u.name}</td>
+                    <td>${u.email}</td>
+                    <td>${u.role}</td>
+                    <td><span class="badge ${u.status === 'ACTIVE' ? 'badge-active' : 'badge-pending'}">${u.status}</span></td>
+                    <td>
+                        <button onclick="toggleUser(${u.id}, '${u.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'}')" class="btn btn-outline btn-sm">
+                            ${u.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadCategories() {
+            const cats = await apiRequest('/categories');
+            const table = document.getElementById('categoryTable');
+            table.innerHTML = cats.map(c => `
+                <tr>
+                    <td>#${c.id}</td>
+                    <td>${c.name}</td>
+                    <td>
+                        <button onclick="deleteCategory(${c.id})" class="btn btn-danger btn-sm">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function addCategory() {
+            const name = prompt("Enter category name:");
+            if (name) {
+                await apiRequest('/categories', 'POST', { name });
+                loadCategories();
+            }
+        }
+
+        async function deleteCategory(id) {
+            if (confirm('Delete category?')) {
+                await apiRequest(`/categories/${id}`, 'DELETE');
+                loadCategories();
+            }
+        }
+
+        async function loadAllBookings() {
+            const bookings = await apiRequest('/admin/bookings');
+            const table = document.getElementById('allBookingsTable');
+            table.innerHTML = bookings.map(b => `
+                <tr>
+                    <td>#${b.id}</td>
+                    <td>${b.student.name}</td>
+                    <td>${b.listing.title}</td>
+                    <td><span class="badge ${b.status === 'ACCEPTED' ? 'badge-active' : 'badge-pending'}">${b.status}</span></td>
+                    <td>${new Date(b.bookedAt).toLocaleDateString()}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function toggleUser(id, status) {
+            await apiRequest(`/admin/users/${id}/status`, 'PUT', { status });
+            loadUsers();
+            loadStats();
+        }
+
+        window.onload = () => {
+            checkAuth();
+            loadStats();
+            loadUsers();
+        };
+    </script>
+</body>
+</html>

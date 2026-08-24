@@ -1,0 +1,4 @@
+com\tutorapp\model\Lesson.class
+com\tutorapp\repository\LessonRepository.class
+com\tutorapp\controller\TutorController.class
+com\tutorapp\controller\LessonController.class

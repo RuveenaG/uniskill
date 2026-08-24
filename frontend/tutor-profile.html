@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniSkill | Tutor Profile</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="glass">
+        <a href="index.html" class="logo" style="text-decoration: none;">UniSkill</a>
+        <div class="nav-links"></div>
+    </nav>
+
+    <div class="container">
+        <div id="profileContent" class="glass" style="padding: 3rem; margin-bottom: 2rem;">
+            <!-- Loaded by JS -->
+            <p>Loading profile...</p>
+        </div>
+
+        <h2 style="margin-bottom: 1.5rem;">My Listings</h2>
+        <div id="tutorListings" class="listing-grid" style="margin-bottom: 3rem;">
+            <!-- Loaded by JS -->
+            <p>Loading listings...</p>
+        </div>
+
+        <h2 style="margin-bottom: 1.5rem;">Student Reviews</h2>
+        <div id="reviewsList" style="display: grid; gap: 1rem;">
+            <!-- Loaded by JS -->
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const tutorId = urlParams.get('id');
+        let currentTutorListings = [];
+
+        async function loadProfile() {
+            try {
+                const profile = await apiRequest(`/tutor/profile/${tutorId}`);
+                const content = document.getElementById('profileContent');
+                content.innerHTML = `
+                    <div style="display: flex; gap: 2rem; align-items: center;">
+                        <div style="width: 100px; height: 100px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800;">
+                            ${profile.user.name.charAt(0)}
+                        </div>
+                        <div>
+                            <h1>${profile.user.name}</h1>
+                            <p style="color: var(--secondary); font-weight: 600;">Expert in: ${profile.subjects || 'Multiple Subjects'}</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 2rem; display: grid; grid-template-columns: 2fr 1fr; gap: 3rem;">
+                        <div>
+                            <h3>About Me</h3>
+                            <p style="color: var(--text-muted); margin-top: 1rem;">${profile.bio || 'No bio provided yet.'}</p>
+                            
+                            <h3 style="margin-top: 2rem;">Availability</h3>
+                            <p style="color: var(--text-muted); margin-top: 0.5rem;">${profile.availability || 'Contact for schedule'}</p>
+                        </div>
+                        <div class="glass" style="padding: 2rem; border-color: var(--primary);">
+                            <h3 style="text-align: center;">Hourly Rate</h3>
+                            <div class="price" style="text-align: center; font-size: 3rem;">$${profile.hourlyRate || 0}</div>
+                            <button onclick="bookListing()" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Book a Session</button>
+                        </div>
+                    </div>
+                `;
+            } catch (err) {
+                document.getElementById('profileContent').innerHTML = '<p>Profile not found.</p>';
+            }
+        }
+
+        async function loadReviews() {
+            const reviews = await apiRequest(`/reviews?tutorId=${tutorId}`);
+            const list = document.getElementById('reviewsList');
+            if (reviews.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-muted)">No reviews yet.</p>';
+                return;
+            }
+            list.innerHTML = reviews.map(r => `
+                <div class="glass" style="padding: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <strong>${r.student.name}</strong>
+                        <div style="color: #fbbf24">★ ${r.rating}/5</div>
+                    </div>
+                    <div style="color: var(--primary); font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem; text-transform: uppercase;">
+                        Subject: ${r.listing ? r.listing.title : 'General'}
+                    </div>
+                    <p style="color: var(--text-muted)">${r.comment}</p>
+                </div>
+            `).join('');
+        }
+
+        async function loadTutorListings() {
+            try {
+                const listings = await apiRequest(`/listings/tutor/${tutorId}`);
+                currentTutorListings = listings;
+                const grid = document.getElementById('tutorListings');
+                grid.innerHTML = '';
+
+                if (listings.length === 0) {
+                    grid.innerHTML = '<p style="color: var(--text-muted)">No listings available for this tutor.</p>';
+                    return;
+                }
+
+                listings.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'listing-card glass';
+                    card.innerHTML = `
+                        <div style="color: var(--primary); font-size: 0.8rem; font-weight: 700; margin-bottom: 0.5rem; text-transform: uppercase;">${item.subject}</div>
+                        <h3>${item.title}</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">${item.description}</p>
+                        <div class="price">$${item.price}<small>/hr</small></div>
+                        <button onclick="bookNow(${item.id})" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Hire Now</button>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                document.getElementById('tutorListings').innerHTML = '<p>Error loading listings.</p>';
+            }
+        }
+
+        function bookListing() {
+            if (!currentTutorListings.length) {
+                window.scrollTo({ top: document.getElementById('tutorListings').offsetTop - 100, behavior: 'smooth' });
+                return;
+            }
+            bookNow(currentTutorListings[0].id);
+        }
+
+        async function bookNow(listingId) {
+            if (!auth.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                await apiRequest('/bookings', 'POST', { listingId });
+                alert('Booking request sent successfully!');
+                window.location.href = 'dashboard-student.html';
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        window.onload = () => {
+            loadProfile();
+            loadReviews();
+            loadTutorListings();
+        };
+    </script>
+</body>
+</html>
